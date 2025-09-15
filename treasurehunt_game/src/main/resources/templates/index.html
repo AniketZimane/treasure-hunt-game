@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Treasure Hunt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: '#FFD700',
+                        bronze: '#CD7F32',
+                        silver: '#C0C0C0',
+                        darkblue: '#0A1128',
+                        adventure: '#1A535C',
+                    },
+                    fontFamily: {
+                        pirate: ['Pirata One', 'cursive'],
+                        adventure: ['Rubik', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=Rubik:wght@400;700;900&display=swap');
+
+        body {
+            background-image: url('https://images.unsplash.com/photo-1533237264987-ae6f6c5b5db4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Rubik', sans-serif;
+        }
+
+        .treasure-card {
+            background: rgba(26, 83, 92, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid #FFD700;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .pirate-font {
+            font-family: 'Pirata One', cursive;
+        }
+
+        .task-card {
+            background: rgba(255, 215, 0, 0.15);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .glow {
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+
+        .btn-adventure {
+            background: linear-gradient(to bottom, #FFD700, #FFA500);
+            color: #0A1128;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 0 #FF8C00;
+        }
+
+        .btn-adventure:hover {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #FF8C00;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .coin {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(145deg, #FFD700, #DAa520);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #0A1128;
+            font-weight: bold;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #FFD700, #FF8C00);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .leaderboard-item {
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            transform: scale(1.02);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #FFD700;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Prevent text selection */
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Prevent right-click context menu */
+        body {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center p-4 no-select">
+<div class="container max-w-4xl mx-auto my-8">
+    <!-- Header -->
+    <header class="text-center mb-8">
+        <h1 class="text-5xl md:text-6xl font-bold mb-2 pirate-font glow text-gold">Tech Treasure Hunt</h1>
+        <p class="text-xl text-silver">Test your technical skills and claim your reward!</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="treasure-card p-6 md:p-8">
+        <!-- Login Form -->
+        <section id="login-section">
+            <h2 class="text-2xl md:text-3xl font-bold mb-6 text-center text-gold pirate-font">Team Authentication</h2>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="team-id" class="block text-silver mb-2"><i class="fas fa-users mr-2"></i>Team ID</label>
+                    <input type="text" id="team-id" class="w-full p-3 bg-gray-800 border border-silver rounded-lg focus:outline-none focus:ring-2 focus:ring-gold" placeholder="Enter your Team ID" required>
+                </div>
+                <div>
+                    <label for="task-id" class="block text-silver mb-2"><i class="fas fa-map-signs mr-2"></i>Task ID</label>
+                    <input type="text" id="task-id" class="w-full p-3 bg-gray-800 border border-silver rounded-lg focus:outline-none focus:ring-2 focus:ring-gold" placeholder="Enter Task ID" required>
+                </div>
+                <div>
+                    <label for="password" class="block text-silver mb-2"><i class="fas fa-lock mr-2"></i>Password</label>
+                    <input type="password" id="password" class="w-full p-3 bg-gray-800 border border-silver rounded-lg focus:outline-none focus:ring-2 focus:ring-gold" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-adventure w-full py-3 text-lg">
+                    <i class="fas fa-key mr-2"></i>Unlock Adventure
+                </button>
+            </form>
+        </section>
+
+        <!-- Loading Indicator -->
+        <div id="loading-section" class="hidden text-center py-10">
+            <div class="loading-spinner mb-4"></div>
+            <p class="text-silver">Connecting to the treasure hunt server...</p>
+        </div>
+
+        <!-- Task Section (Initially Hidden) -->
+        <section id="task-section" class="hidden mt-10">
+            <h2 class="text-2xl md:text-3xl font-bold mb-6 text-center text-gold pirate-font">Your Technical Challenge</h2>
+
+            <div class="flex items-center mb-4">
+                <div class="coin mr-3">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gold">Task ID: <span id="current-task-id" class="text-silver">TH-2023-08</span></h3>
+            </div>
+
+            <div class="task-card p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gold" id="task-title">Riddle of the Sphinx</h3>
+                    <span class="bg-gold text-adventure px-3 py-1 rounded-full text-sm font-bold"><span id="task-points">5</span> points</span>
+                </div>
+                <p class="text-silver mb-4" id="task-description">I speak without a mouth and hear without ears. I have no body, but I come alive with the wind. What am I?</p>
+
+                <div class="bg-gray-800 p-4 rounded-lg mb-4">
+                    <label for="answer" class="block text-silver mb-2">Your Answer:</label>
+                    <input type="text" id="answer" class="w-full p-3 bg-gray-700 border border-silver rounded-lg focus:outline-none focus:ring-2 focus:ring-gold" placeholder="Enter your solution">
+                </div>
+
+                <button id="submit-answer" class="btn-adventure w-full py-3">
+                    <i class="fas fa-paper-plane mr-2"></i>Submit Answer
+                </button>
+            </div>
+
+            <div class="bg-gray-800 p-4 rounded-lg flex justify-between items-center">
+                <div>
+                    <h4 class="text-gold font-bold">Team: <span id="team-name" class="text-silver">Dragon Hunters</span></h4>
+                    <p class="text-silver">Current Score: <span id="team-score" class="font-bold text-gold">0</span> points</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-silver">Solved: <span id="tasks-solved" class="font-bold text-gold">0/5</span> puzzles</p>
+                    <p class="text-silver">Rank: <span class="font-bold text-gold" id="team-rank">#0</span> of <span id="total-teams">0</span> teams</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Already Completed Message -->
+    <div id="already-completed" class="hidden treasure-card p-6 mt-6 text-center">
+        <div class="text-5xl text-silver mb-4">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-silver mb-2">Task Already Completed</h2>
+        <p class="text-xl text-silver mb-4">Your team has already completed this task and earned the points.</p>
+        <button id="try-different-task" class="btn-adventure mt-6">
+            <i class="fas fa-arrow-right mr-2"></i>Try a Different Task
+        </button>
+    </div>
+
+    <!-- Success Message (Hidden Initially) -->
+    <div id="success-message" class="hidden treasure-card p-6 mt-6 text-center">
+        <div class="text-5xl text-gold mb-4">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gold mb-2">Congratulations!</h2>
+        <p class="text-xl text-silver mb-4">You've solved the challenge and earned <span id="points-earned">5</span> points!</p>
+        <p class="text-silver">Your team now has <span class="text-gold font-bold" id="new-score">0</span> points.</p>
+        <div class="mt-6 animate-float">
+            <i class="fas fa-star text-gold text-4xl"></i>
+            <i class="fas fa-star text-gold text-4xl mx-4"></i>
+            <i class="fas fa-star text-gold text-4xl"></i>
+        </div>
+        <button id="next-task" class="btn-adventure mt-6">
+            <i class="fas fa-arrow-right mr-2"></i>Next Challenge
+        </button>
+    </div>
+
+    <!-- Error Message (Hidden Initially) -->
+    <div id="error-message" class="hidden treasure-card p-6 mt-6 text-center bg-red-900 border-red-500">
+        <div class="text-5xl text-red-500 mb-4">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-red-500 mb-2" id="error-title">Connection Error</h2>
+        <p class="text-xl text-silver mb-4" id="error-detail">Unable to connect to the server. Please try again later.</p>
+        <button id="retry-button" class="btn-adventure mt-6 bg-red-600">
+            <i class="fas fa-redo mr-2"></i>Retry
+        </button>
+    </div>
+
+    <!-- Leaderboard Section -->
+    <section id="leaderboard-section" class="hidden mt-10 treasure-card p-6">
+        <h2 class="text-2xl md:text-3xl font-bold mb-6 text-center text-gold pirate-font">Leaderboard</h2>
+
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-silver">Team Progress</span>
+                <span class="text-gold font-bold" id="progress-text">0/5 tasks completed</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-bar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                <tr class="text-left border-b border-gold">
+                    <th class="pb-2 text-gold">Rank</th>
+                    <th class="pb-2 text-gold">Team</th>
+                    <th class="pb-2 text-gold">Score</th>
+                    <th class="pb-2 text-gold">Solved</th>
+                </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                <!-- Leaderboard content will be generated here -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center mt-10 text-silver">
+        <p>© 2025 Tech Treasure Hunt | Designed E-cell Tech Team Developers</p>
+    </footer>
+</div>
+
+<script>
+        // API Base URL - Update this to match your Spring Boot backend URL
+        const API_BASE_URL = 'http://localhost:8080/api';
+
+        // Global state
+        let currentTeam = null;
+        let currentTask = null;
+        let teams = [];
+        let tasks = [];
+
+        // DOM elements
+        const loginForm = document.getElementById('login-form');
+        const loginSection = document.getElementById('login-section');
+        const loadingSection = document.getElementById('loading-section');
+        const taskSection = document.getElementById('task-section');
+        const alreadyCompleted = document.getElementById('already-completed');
+        const successMessage = document.getElementById('success-message');
+        const errorMessage = document.getElementById('error-message');
+        const leaderboardSection = document.getElementById('leaderboard-section');
+        const submitAnswer = document.getElementById('submit-answer');
+        const nextTaskButton = document.getElementById('next-task');
+        const tryDifferentTask = document.getElementById('try-different-task');
+        const retryButton = document.getElementById('retry-button');
+        const teamScoreElement = document.getElementById('team-score');
+        const tasksSolvedElement = document.getElementById('tasks-solved');
+        const teamRankElement = document.getElementById('team-rank');
+        const totalTeamsElement = document.getElementById('total-teams');
+        const currentTaskIdElement = document.getElementById('current-task-id');
+        const taskTitleElement = document.getElementById('task-title');
+        const taskDescriptionElement = document.getElementById('task-description');
+        const taskPointsElement = document.getElementById('task-points');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const leaderboardBody = document.getElementById('leaderboard-body');
+        const errorTitle = document.getElementById('error-title');
+        const errorDetail = document.getElementById('error-detail');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners
+            loginForm.addEventListener('submit', handleLogin);
+            submitAnswer.addEventListener('click', handleAnswerSubmission);
+            nextTaskButton.addEventListener('click', handleNextTask);
+            tryDifferentTask.addEventListener('click', resetApplication);
+            retryButton.addEventListener('click', resetApplication);
+
+            // Add screenshot prevention
+            preventScreenshots();
+
+            // Try to load initial data
+            loadInitialData();
+        });
+
+        // Function to prevent screenshots
+        function preventScreenshots() {
+            // Disable right-click context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showTemporaryMessage('Screenshots are disabled for security reasons.');
+            });
+
+            // Disable text selection
+            document.addEventListener('selectstart', function(e) {
+                e.preventDefault();
+            });
+
+            // Detect print screen key (for desktop)
+            document.addEventListener('keydown', function(e) {
+                // Disable Print Screen key
+                if (e.key === 'PrintScreen' || (e.ctrlKey && e.key === 'p')) {
+                    e.preventDefault();
+                    showTemporaryMessage('Printing and screenshots are disabled for this game.');
+                }
+            });
+
+            // For mobile devices, we can't fully prevent screenshots, but we can make it difficult
+            // by adding a warning and making content non-selectable
+        }
+
+        // Show temporary message
+        function showTemporaryMessage(message) {
+            const messageEl = document.createElement('div');
+            messageEl.textContent = message;
+            messageEl.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-4 py-2 rounded-lg z-50';
+            document.body.appendChild(messageEl);
+
+            setTimeout(() => {
+                document.body.removeChild(messageEl);
+            }, 3000);
+        }
+
+        // Function to show loading state
+        function showLoading() {
+            loginSection.classList.add('hidden');
+            taskSection.classList.add('hidden');
+            alreadyCompleted.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            leaderboardSection.classList.add('hidden');
+            loadingSection.classList.remove('hidden');
+        }
+
+        // Function to show error message
+        function showError(title, detail) {
+            loadingSection.classList.add('hidden');
+            errorTitle.textContent = title;
+            errorDetail.textContent = detail;
+            errorMessage.classList.remove('hidden');
+        }
+
+        // Function to reset the application
+        function resetApplication() {
+            loginSection.classList.remove('hidden');
+            taskSection.classList.add('hidden');
+            alreadyCompleted.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            leaderboardSection.classList.add('hidden');
+            loadingSection.classList.add('hidden');
+
+            // Reset form
+            document.getElementById('team-id').value = '';
+            document.getElementById('task-id').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('answer').value = '';
+        }
+
+        // Load initial data from backend
+        async function loadInitialData() {
+            showLoading();
+
+            try {
+                // Fetch teams and tasks from backend
+                const [teamsResponse, tasksResponse] = await Promise.all([
+                    fetch(`${API_BASE_URL}/teams`),
+                    fetch(`${API_BASE_URL}/tasks`)
+                ]);
+
+                if (!teamsResponse.ok || !tasksResponse.ok) {
+                    throw new Error('Failed to fetch data from server');
+                }
+
+                teams = await teamsResponse.json();
+                tasks = await tasksResponse.json();
+
+                // Update UI
+                totalTeamsElement.textContent = teams.length;
+
+                // Hide loading and show login
+                loadingSection.classList.add('hidden');
+                loginSection.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+                showError('Connection Error', 'Unable to connect to the server. Please try again later.');
+            }
+        }
+
+        // Handle login form submission
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const teamId = document.getElementById('team-id').value;
+            const taskId = document.getElementById('task-id').value;
+            const password = document.getElementById('password').value;
+
+            if (!teamId || !taskId || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                // Authenticate team
+                const authResponse = await fetch(`${API_BASE_URL}/teams/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ teamId, password })
+                });
+
+                if (!authResponse.ok) {
+                    if (authResponse.status === 401) {
+                        throw new Error('Invalid team ID or password');
+                    } else {
+                        throw new Error('Authentication failed');
+                    }
+                }
+
+                currentTeam = await authResponse.json();
+
+                // Check if task is already completed
+                const statusResponse = await fetch(`${API_BASE_URL}/tasks/${taskId}/status/${teamId}`);
+
+                if (statusResponse.ok) {
+                    const status = await statusResponse.json();
+
+                    if (status.completed) {
+                        // Task already completed
+                        loadingSection.classList.add('hidden');
+                        alreadyCompleted.classList.remove('hidden');
+                        return;
+                    }
+                }
+
+                // Get task details
+                const taskResponse = await fetch(`${API_BASE_URL}/tasks/${taskId}`);
+
+                if (!taskResponse.ok) {
+                    if (taskResponse.status === 404) {
+                        throw new Error('Task not found');
+                    } else {
+                        throw new Error('Failed to fetch task');
+                    }
+                }
+
+                currentTask = await taskResponse.json();
+
+                // Update UI with task details
+                currentTaskIdElement.textContent = currentTask.taskId;
+                taskTitleElement.textContent = currentTask.title;
+                taskDescriptionElement.textContent = currentTask.description;
+                taskPointsElement.textContent = currentTask.points;
+
+                // Update team info
+                document.getElementById('team-name').textContent = currentTeam.teamId;
+                teamScoreElement.textContent = currentTeam.totalPoints || 0;
+
+                const tasksSolved = currentTeam.tasksCompleted ? currentTeam.tasksCompleted.length : 0;
+                tasksSolvedElement.textContent = `${tasksSolved}/${tasks.length}`;
+
+                // Hide loading and show task section
+                loadingSection.classList.add('hidden');
+                taskSection.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Authentication Failed', error.message);
+            }
+        }
+
+        // Handle answer submission
+        async function handleAnswerSubmission() {
+            const answer = document.getElementById('answer').value.trim();
+
+            if (!answer) {
+                alert('Please enter your answer before submitting.');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                // Submit answer to backend
+                const response = await fetch(`${API_BASE_URL}/tasks/${currentTask.taskId}/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        teamId: currentTeam.teamId,
+                        answer: answer
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Submission failed');
+                }
+
+                const result = await response.json();
+
+                if (result.correct) {
+                    // Update local team data
+                    currentTeam.totalPoints = result.newScore;
+                    if (!currentTeam.tasksCompleted) {
+                        currentTeam.tasksCompleted = [];
+                    }
+                    currentTeam.tasksCompleted.push(currentTask.taskId);
+
+                    // Update UI
+                    document.getElementById('points-earned').textContent = currentTask.points;
+                    document.getElementById('new-score').textContent = result.newScore;
+
+                    // Hide loading and show success message
+                    loadingSection.classList.add('hidden');
+                    successMessage.classList.remove('hidden');
+
+                    // Update leaderboard
+                    updateLeaderboard();
+                } else {
+                    throw new Error('Incorrect answer. Please try again!');
+                }
+
+            } catch (error) {
+                console.error('Answer submission error:', error);
+                showError('Submission Failed', error.message);
+            }
+        }
+
+        // Handle next task button
+        function handleNextTask() {
+            // Reset answer field
+            document.getElementById('answer').value = '';
+
+            // Check if all tasks are completed
+            const tasksSolved = currentTeam.tasksCompleted ? currentTeam.tasksCompleted.length : 0;
+
+            if (tasksSolved >= tasks.length) {
+                // Show leaderboard instead of next task
+                successMessage.classList.add('hidden');
+                leaderboardSection.classList.remove('hidden');
+            } else {
+                // Return to login for next task
+                successMessage.classList.add('hidden');
+                loginSection.classList.remove('hidden');
+            }
+        }
+
+        // Update leaderboard
+        async function updateLeaderboard() {
+            try {
+                // Fetch latest teams data
+                const response = await fetch(`${API_BASE_URL}/teams`);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch leaderboard data');
+                }
+
+                const latestTeams = await response.json();
+
+                // Sort teams by score
+                const sortedTeams = latestTeams.sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+
+                // Update team rank
+                const teamRank = sortedTeams.findIndex(team => team.teamId === currentTeam.teamId) + 1;
+                teamRankElement.textContent = `#${teamRank}`;
+
+                // Clear leaderboard body
+                leaderboardBody.innerHTML = '';
+
+                // Populate leaderboard
+                sortedTeams.forEach((team, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'leaderboard-item border-b border-silver';
+                    row.innerHTML = `
+                        <td class="py-3 ${team.teamId === currentTeam.teamId ? 'text-gold font-bold' : 'text-silver'}">${index + 1}</td>
+                        <td class="py-3 ${team.teamId === currentTeam.teamId ? 'text-gold font-bold' : 'text-silver'}">${team.teamId}</td>
+                        <td class="py-3 ${team.teamId === currentTeam.teamId ? 'text-gold font-bold' : 'text-silver'}">${team.totalPoints || 0}</td>
+                        <td class="py-3 ${team.teamId === currentTeam.teamId ? 'text-gold font-bold' : 'text-silver'}">${team.tasksCompleted ? team.tasksCompleted.length : 0}/${tasks.length}</td>
+                    `;
+                    leaderboardBody.appendChild(row);
+                });
+
+                // Update progress
+                const completed = currentTeam.tasksCompleted ? currentTeam.tasksCompleted.length : 0;
+                const percentage = (completed / tasks.length) * 100;
+
+                progressBar.style.width = `${percentage}%`;
+                progressText.textContent = `${completed}/${tasks.length} tasks completed`;
+
+            } catch (error) {
+                console.error('Error updating leaderboard:', error);
+            }
+        }
+    </script>
+</body>
+</html>
