@@ -321,7 +321,9 @@
 
 <script>
         // API Base URL - Update this to match your Spring Boot backend URL
-        const API_BASE_URL = 'http://localhost:8080/api';
+<!--        const API_BASE_URL = 'http://localhost:8080/api';-->
+        const API_BASE_URL = 'http://192.168.1.6:8080/api';
+
 
         // Global state
         let currentTeam = null;
@@ -632,7 +634,7 @@
             if (tasksSolved >= tasks.length) {
                 // Show leaderboard instead of next task
                 successMessage.classList.add('hidden');
-                leaderboardSection.classList.remove('hidden');
+<!--                leaderboardSection.classList.remove('hidden');-->
             } else {
                 // Return to login for next task
                 successMessage.classList.add('hidden');
